@@ -1,58 +1,197 @@
 
-let cameraStream = null;
+// =====================================
+// NEXORA AI VISION - NEW script.js
+// =====================================
 
-function showPage(pageName) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
-  });
+const API_BASE = "";
 
-  document.getElementById(pageName).classList.add("active");
+// HTML elements
+const chatBox = document.querySelector(
+  "#chatMessages, #messages, .chat-messages"
+);
 
-  if (pageName !== "vision") {
-    stopCamera();
+const messageInput = document.querySelector(
+  "#userInput, #messageInput, #chatInput"
+);
+
+const sendButton = document.querySelector(
+  "#sendBtn, #sendButton, #sendMessageBtn"
+);
+
+// Add a message to the chat screen
+function addMessage(text, sender) {
+  if (!chatBox) {
+    alert("Chat box nahi mila. index.html check karo.");
+    return;
   }
 
-  if (pageName === "history") {
-    updateHistory();
+  const message = document.createElement("div");
+  message.className = "message " + sender;
+  message.textContent = text;
+
+  chatBox.appendChild(message);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  saveChat(text, sender);
+}
+
+// Save chat history on this device
+function saveChat(text, sender) {
+  try {
+    const history = JSON.parse(
+      localStorage.getItem("nexoraHistory") || "[]"
+    );
+
+    history.push({
+      text: text,
+      sender: sender,
+      time: new Date().toLocaleString()
+    });
+
+    localStorage.setItem(
+      "nexoraHistory",
+      JSON.stringify(history.slice(-100))
+    );
+  } catch (error) {
+    console.log("History save error:", error);
   }
 }
 
-function sendMessage() {
-  const input = document.getElementById("question");
-  const messages = document.getElementById("messages");
+// Send question to Gemini through Render backend
+async function sendMessage() {
+  if (!messageInput) {
+    alert("Message input nahi mila. index.html check karo.");
+    return;
+  }
 
-  const question = input.value.trim();
+  const question = messageInput.value.trim();
 
   if (!question) return;
 
-  const userMessage = document.createElement("p");
-  userMessage.className = "user";
-  userMessage.textContent = "तुम: " + question;
+  addMessage(question, "user");
+  messageInput.value = "";
 
-  messages.appendChild(userMessage);
+  const loading = document.createElement("div");
+  loading.className = "message bot";
+  loading.textContent = "NEXORA सोच रहा है...";
+  chatBox.appendChild(loading);
+  chatBox.scrollTop = chatBox.scrollHeight;
 
-  const reply = document.createElement("p");
-  reply.className = "bot";
-  reply.textContent =
-    "🤖 मैं NEXORA AI हूँ। मेरा AI दिमाग अभी कनेक्ट नहीं हुआ है।";
+  if (sendButton) sendButton.disabled = true;
 
-  messages.appendChild(reply);
+  try {
+    const response = await fetch(API_BASE + "/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: question
+      })
+    });
 
-  let history = JSON.parse(
-    localStorage.getItem("nexoraHistory") || "[]"
-  );
+    const data = await response.json();
 
-  history.push(question);
-  localStorage.setItem("nexoraHistory", JSON.stringify(history));
+    loading.remove();
 
-  input.value = "";
-  messages.scrollTop = messages.scrollHeight;
+    if (!response.ok) {
+      throw new Error(data.error || "Server error: " + response.status);
+    }
+
+    addMessage(
+      data.answer || "AI se jawab nahi mila.",
+      "bot"
+    );
+
+  } catch (error) {
+    loading.remove();
+
+    addMessage(
+      "माफ करना! AI से कनेक्शन नहीं हो पाया। " +
+      error.message,
+      "bot"
+    );
+
+    console.error("NEXORA error:", error);
+
+  } finally {
+    if (sendButton) sendButton.disabled = false;
+  }
 }
 
-document.getElementById("question")
-  .addEventListener("keydown", function(event) {
-    if (event.key === "Enter") sendMessage();
+// Send button
+if (sendButton) {
+  sendButton.addEventListener("click", sendMessage);
+}
+
+// Enter key to send
+if (messageInput) {
+  messageInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendMessage();
+    }
   });
+}
+
+// Check backend status
+async function checkBackend() {
+  try {
+    const response = await fetch(API_BASE + "/api/status");
+    const data = await response.json();
+
+    console.log("NEXORA Backend:", data.status);
+  } catch (error) {
+    console.log("Backend connection failed:", error);
+  }
+}
+
+// Voice input
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("इस browser में voice typing उपलब्ध नहीं है।");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "hi-IN";
+  recognition.start();
+
+  recognition.onresult = function(event) {
+    const spokenText = event.results[0][0].transcript;
+
+    if (messageInput) {
+      messageInput.value = spokenText;
+      sendMessage();
+    }
+  };
+
+  recognition.onerror = function() {
+    alert("आवाज समझने में समस्या हुई। फिर कोशिश करो।");
+  };
+}
+
+// Read AI answer aloud
+function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("इस browser में बोलकर सुनाने की सुविधा नहीं है।");
+    return;
+  }
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "hi-IN";
+  speech.rate = 1;
+
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(speech);
+}
+
+// Camera preview
+let cameraStream = null;
 
 async function startCamera() {
   try {
@@ -61,56 +200,52 @@ async function startCamera() {
       audio: false
     });
 
-    document.getElementById("camera").srcObject = cameraStream;
-    document.getElementById("visionStatus").textContent =
-      "Camera चालू है।";
+    const video = document.querySelector(
+      "#cameraPreview, #videoPreview, video"
+    );
+
+    if (video) {
+      video.srcObject = cameraStream;
+      video.play();
+    } else {
+      alert("Camera preview ke liye HTML mein video element chahiye.");
+    }
 
   } catch (error) {
-    document.getElementById("visionStatus").textContent =
-      "Camera नहीं खुला। Permission और HTTPS जाँचें।";
+    alert("Camera start nahi hua: " + error.message);
   }
 }
 
+// Stop camera
 function stopCamera() {
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
     cameraStream = null;
   }
-
-  const video = document.getElementById("camera");
-  if (video) video.srcObject = null;
 }
 
+// Start AI call screen
 function startCall() {
-  document.getElementById("callStatus").textContent =
-    "अभी AI Live Call सेवा कनेक्ट नहीं है।";
-
-  alert("Live AI Call के लिए अगला चरण: AI Voice और Video सेवा जोड़ना।");
+  alert("NEXORA AI Call screen ready karne ke liye camera aur voice buttons connect karne honge.");
 }
 
-function endCall() {
-  document.getElementById("callStatus").textContent =
-    "Call बंद है।";
+// Clear chat
+function clearChat() {
+  if (!chatBox) return;
+
+  chatBox.innerHTML = "";
+  localStorage.removeItem("nexoraHistory");
 }
 
-function updateHistory() {
+// Load saved history in console
+function loadHistory() {
   const history = JSON.parse(
     localStorage.getItem("nexoraHistory") || "[]"
   );
 
-  const list = document.getElementById("historyList");
-
-  list.innerHTML = "";
-
-  if (history.length === 0) {
-    list.textContent = "अभी कोई पुरानी बातचीत नहीं है।";
-    return;
-  }
-
-  history.slice().reverse().forEach(item => {
-    const p = document.createElement("p");
-    p.className = "bot";
-    p.textContent = "💬 " + item;
-    list.appendChild(p);
-  });
+  console.log("NEXORA History:", history);
 }
+
+// Start app
+checkBackend();
+console.log("NEXORA AI VISION loaded successfully!");
