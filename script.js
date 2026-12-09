@@ -528,3 +528,10 @@ async function checkBackend() {
 showMemories();
 checkBackend();
 console.log("NEXORA AI VISION Ready 💚");
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js")
+      .then(() => console.log("NEXORA PWA Ready 💚"))
+      .catch(error => console.log("PWA Error:", error));
+  });
+}
