@@ -1,4 +1,3 @@
-
 {
   "name": "nexora-ai-vision",
   "version": "1.0.0",
@@ -11,4 +10,3 @@
     "express": "^5.1.0"
   }
 }
-  
