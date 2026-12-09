@@ -1,39 +1,80 @@
 
 <!DOCTYPE html>
 <html lang="hi">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
   <meta name="theme-color" content="#07110d">
+
+  <meta name="description"
+    content="NEXORA AI VISION - Your Smart AI Assistant">
+
   <title>NEXORA AI VISION</title>
+
+  <!-- APP LOGO -->
+  <link rel="icon"
+    type="image/png"
+    href="/nexora-icon-192.png">
+
+  <link rel="apple-touch-icon"
+    href="/nexora-icon-192.png">
+
+  <!-- PWA MANIFEST -->
+  <link rel="manifest" href="/manifest.json">
+
+  <!-- CSS -->
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
+<!-- HEADER -->
 <header>
-  <div class="logo">💚 NEXORA</div>
-  <button class="profile" onclick="showPage('profile')">👤</button>
+  <div class="logo">
+    💚 NEXORA
+  </div>
+
+  <button class="profile"
+    onclick="showPage('profile')">
+    👤
+  </button>
 </header>
 
 <main>
 
-  <!-- HOME -->
+  <!-- HOME PAGE -->
   <section id="home" class="page active">
+
     <div class="welcome">
       <p>WELCOME BACK</p>
+
       <h1>Hello, Sachin 👋</h1>
+
       <p>Your AI assistant is ready.</p>
     </div>
 
     <div class="ai-card">
+
       <div class="ai-face">🤖</div>
+
       <h2>NEXORA AI</h2>
+
       <p>आपका अपना स्मार्ट AI Assistant</p>
-      <span class="online">● Online Interface</span>
+
+      <span class="online">
+        ● Online Interface
+      </span>
+
     </div>
 
     <h3>AI FEATURES</h3>
+
     <div class="feature-grid">
+
       <button onclick="showPage('chat')">
         <span>💬</span>
         <b>AI Chat</b>
@@ -63,14 +104,20 @@
         <b>History</b>
         <small>Previous chats</small>
       </button>
+
     </div>
   </section>
 
-  <!-- CHAT -->
+
+  <!-- CHAT PAGE -->
   <section id="chat" class="page">
+
     <h2>💬 NEXORA AI Chat</h2>
 
-    <label for="language">Chat Language</label>
+    <label for="language">
+      Chat Language
+    </label>
+
     <select id="language">
       <option value="auto">Automatic</option>
       <option value="hi">Hindi</option>
@@ -78,139 +125,331 @@
     </select>
 
     <div id="messages" class="messages">
-      <p class="bot">🤖 नमस्ते सचिन! मैं NEXORA हूँ।</p>
+
+      <p class="bot">
+        🤖 नमस्ते सचिन! मैं NEXORA हूँ।
+      </p>
+
     </div>
 
     <label class="voice-option">
-      <input type="checkbox" id="voiceReply" checked>
+      <input type="checkbox"
+        id="voiceReply"
+        checked>
       जवाब आवाज़ में सुनें
     </label>
 
     <div class="chat-input">
-      <input id="question" placeholder="अपना सवाल लिखो...">
-      <button onclick="sendMessage()">➤</button>
+
+      <input
+        id="question"
+        type="text"
+        placeholder="अपना सवाल लिखो..."
+        autocomplete="off">
+
+      <button onclick="sendMessage()">
+        ➤
+      </button>
+
     </div>
 
     <div class="action-row">
-      <button class="secondary-btn" onclick="startVoice()">🎤 बोलकर पूछो</button>
-      <button class="secondary-btn" onclick="stopSpeaking()">🔇 आवाज़ बंद</button>
+
+      <button class="secondary-btn"
+        onclick="startVoice()">
+        🎤 बोलकर पूछो
+      </button>
+
+      <button class="secondary-btn"
+        onclick="stopSpeaking()">
+        🔇 आवाज़ बंद
+      </button>
+
     </div>
+
     <p id="voiceStatus" class="status"></p>
+
   </section>
 
-  <!-- VISION -->
+
+  <!-- PHOTO VISION PAGE -->
   <section id="vision" class="page">
+
     <h2>👁️ Photo Vision</h2>
-    <p>कोई फोटो चुनो और NEXORA से पूछो कि इसमें क्या है।</p>
+
+    <p>
+      कोई फोटो चुनो और NEXORA से पूछो
+      कि इसमें क्या दिखाई दे रहा है।
+    </p>
 
     <label class="upload-box">
+
       <span>📷</span>
+
       <b>फोटो चुनें</b>
+
       <small>मोबाइल कैमरा या Gallery</small>
-      <input id="photoInput" type="file"
-        accept="image/jpeg,image/png,image/webp" capture="environment">
+
+      <input
+        id="photoInput"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        capture="environment">
+
     </label>
 
-    <img id="photoPreview" alt="Selected photo preview">
+    <img
+      id="photoPreview"
+      alt="Selected photo preview">
 
-    <label for="visionQuestion">AI से क्या पूछना है?</label>
-    <input id="visionQuestion" class="full-input"
+    <label for="visionQuestion">
+      AI से क्या पूछना है?
+    </label>
+
+    <input
+      id="visionQuestion"
+      class="full-input"
+      type="text"
       value="इस फोटो में क्या दिखाई दे रहा है? हिंदी में बताओ।">
 
-    <button class="main-btn" onclick="analyzePhoto()">
+    <button
+      class="main-btn"
+      onclick="analyzePhoto()">
+
       🔍 फोटो पहचानो
+
     </button>
 
-    <p id="visionStatus" class="status">अभी कोई फोटो नहीं चुनी गई।</p>
-    <div id="visionResult" class="result-box"></div>
+    <p id="visionStatus" class="status">
+      अभी कोई फोटो नहीं चुनी गई।
+    </p>
+
+    <div
+      id="visionResult"
+      class="result-box">
+    </div>
+
   </section>
 
-  <!-- VIDEO CALL -->
+
+  <!-- VIDEO CALL PAGE -->
   <section id="call" class="page">
+
     <h2>📹 NEXORA Video Call</h2>
 
     <div class="call-screen">
-      <div class="ai-face big">🤖</div>
+
+      <div class="ai-face big">
+        🤖
+      </div>
+
       <h2>NEXORA AI</h2>
+
       <p>Camera Vision Assistant</p>
-      <video id="callCamera" autoplay playsinline muted></video>
-      <p id="callStatus">कैमरा शुरू करने के लिए बटन दबाओ।</p>
+
+      <video
+        id="callCamera"
+        autoplay
+        playsinline
+        muted>
+      </video>
+
+      <p id="callStatus">
+        कैमरा शुरू करने के लिए बटन दबाओ।
+      </p>
+
     </div>
 
-    <button class="main-btn" onclick="startCall()">
+    <button
+      class="main-btn"
+      onclick="startCall()">
+
       📞 Start Camera
+
     </button>
 
-    <button class="secondary-btn" onclick="captureCallFrame()">
+    <button
+      class="secondary-btn"
+      onclick="captureCallFrame()">
+
       📸 NEXORA को दिखाओ
+
     </button>
 
-    <button class="stop-btn" onclick="endCall()">
+    <button
+      class="stop-btn"
+      onclick="endCall()">
+
       End Call
+
     </button>
 
-    <div id="callAnswer" class="result-box"></div>
+    <div
+      id="callAnswer"
+      class="result-box">
+    </div>
+
   </section>
 
-  <!-- MEMORY -->
+
+  <!-- MEMORY PAGE -->
   <section id="memory" class="page">
+
     <h2>🧠 My Memory</h2>
-    <p>यहाँ अपनी पसंद या जरूरी सामान्य बातें सेव कर सकते हो।</p>
 
-    <textarea id="memoryInput"
-      placeholder="जैसे: मुझे हरा रंग पसंद है।"></textarea>
+    <p>
+      यहाँ अपनी पसंद या जरूरी सामान्य बातें
+      सेव कर सकते हो।
+    </p>
 
-    <button class="main-btn" onclick="saveMemory()">
+    <textarea
+      id="memoryInput"
+      placeholder="जैसे: मुझे हरा रंग पसंद है।">
+    </textarea>
+
+    <button
+      class="main-btn"
+      onclick="saveMemory()">
+
       💾 Memory Save करो
+
     </button>
 
     <h3>Saved Memories</h3>
+
     <div id="memoryList"></div>
-    <p class="status">Memory इसी ब्राउज़र और डिवाइस में सेव होती है।</p>
+
+    <p class="status">
+      Memory इसी ब्राउज़र और डिवाइस में सेव होती है।
+    </p>
+
   </section>
 
-  <!-- HISTORY -->
+
+  <!-- HISTORY PAGE -->
   <section id="history" class="page">
+
     <h2>🕘 Chat History</h2>
-    <button class="secondary-btn" onclick="clearHistory()">
+
+    <button
+      class="secondary-btn"
+      onclick="clearHistory()">
+
       Clear History
+
     </button>
+
     <div id="historyList"></div>
+
   </section>
 
-  <!-- PROFILE -->
+
+  <!-- PROFILE PAGE -->
   <section id="profile" class="page">
+
     <h2>👤 My Profile</h2>
 
     <div class="ai-card">
+
       <div class="ai-face">👨</div>
+
       <h2>Sachin</h2>
+
       <p>NEXORA AI VISION User</p>
+
     </div>
 
     <h3>Settings</h3>
-    <button class="setting" onclick="showPage('memory')">
+
+    <button
+      class="setting"
+      onclick="showPage('memory')">
+
       🧠 My Memory
+
     </button>
-    <button class="setting" onclick="showPage('history')">
+
+    <button
+      class="setting"
+      onclick="showPage('history')">
+
       🕘 Chat History
+
     </button>
-    <button class="setting" onclick="showPage('chat')">
+
+    <button
+      class="setting"
+      onclick="showPage('chat')">
+
       🎤 Voice Settings
+
     </button>
-    <p class="status">NEXORA AI VISION – Green Edition 💚</p>
+
+    <p class="status">
+      NEXORA AI VISION – Green Edition 💚
+    </p>
+
   </section>
 
 </main>
 
+
+<!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
-  <button onclick="showPage('home')">🏠<small>Home</small></button>
-  <button onclick="showPage('chat')">💬<small>Chat</small></button>
-  <button onclick="showPage('vision')">👁️<small>Vision</small></button>
-  <button onclick="showPage('memory')">🧠<small>Memory</small></button>
-  <button onclick="showPage('profile')">👤<small>Profile</small></button>
+
+  <button onclick="showPage('home')">
+    🏠
+    <small>Home</small>
+  </button>
+
+  <button onclick="showPage('chat')">
+    💬
+    <small>Chat</small>
+  </button>
+
+  <button onclick="showPage('vision')">
+    👁️
+    <small>Vision</small>
+  </button>
+
+  <button onclick="showPage('memory')">
+    🧠
+    <small>Memory</small>
+  </button>
+
+  <button onclick="showPage('profile')">
+    👤
+    <small>Profile</small>
+  </button>
+
 </nav>
 
+
+<!-- JAVASCRIPT -->
 <script src="script.js"></script>
+
+<!-- SERVICE WORKER REGISTRATION -->
+<script>
+if ("serviceWorker" in navigator) {
+
+  window.addEventListener("load", () => {
+
+    navigator.serviceWorker.register(
+      "/service-worker.js"
+    )
+
+    .then(() => {
+      console.log("NEXORA PWA Ready 💚");
+    })
+
+    .catch(error => {
+      console.log("PWA Error:", error);
+    });
+
+  });
+
+}
+</script>
+
 </body>
 </html>
